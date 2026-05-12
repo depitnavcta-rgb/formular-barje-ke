@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+
+<style>
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f7f9fc;
+    margin: 0;
+    padding: 10px;
+    display: flex;
+    justify-content: center;
+  }
+  
+  form {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    padding: 15px;
+    width: 100%;
+    max-width: 500px;
+    box-sizing: border-box;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .row-compact {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  
+  .row-compact label {
+    flex: 0 0 60px;
+    margin-bottom: 0;
+  }
+
+  .field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 2px;
+    color: #2a2a2a;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 6px 8px;
+    height: 34px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font-size: 15px;
+  }
+
+  button {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    background-color: #205375;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  #statusMessage {
+    font-size: 13px;
+    margin-top: 5px;
+    text-align: center;
+  }
+
+  .error-message {
+    display: none;
+    color: #bb0000;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 5px;
+    }
+    form {
+      padding: 10px;
+      min-height: auto;
+    }
+    .row {
+      gap: 8px;
+    }
+    input, select {
+      font-size: 16px;
+    }
+  }
+</style>
+
+</head>
+<body>
+    <form id="barjaForm">
+        <div class="row-compact">
+            <label for="barjaInput">Barja:</label>
+            <input type="text" id="barjaInput" name="barja" required>
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label>Impingator</label>
+                <select id="impingatorSelect" name="impingator" required>
+                    <option>Centaur1</option>
+                    <option>Centaur2</option>
+                    <option>Rovinari3</option>
+                    <option>Rovinari5</option>
+                    <option>Rovinari15</option>
+                    <option>TgOcna6</option>
+                    <option>Luncavita2</option>
+                    <option>imp.Linie</option>
+                    <option>imp.Tert</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Tip Manevra</label>
+                <select id="tipManevraSelect" name="tipManevra" required>
+                    <option>Introducere</option>
+                    <option>Scoatere</option>
+                    <option>Locala</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row" id="fieldDana">
+            <div class="field">
+                <label for="danaField" id="danaLabel">Dana Provenienta</label>
+                <input type="text" id="danaField" name="dana">
+            </div>
+        </div>
+
+        <div class="row" id="fieldPoz2" style="display:none">
+            <div class="field">
+                <label for="poz2Field">Pozitie2 (Locala)</label>
+                <select id="poz2Field" name="pozitie2">
+                    <option value=""></option>
+                    <option>la cheu</option>
+                    <option>la larg</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="errorLocal" class="error-message">
+            Barja nu se afla in KE si trebuie introdusa.
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label>Data:</label>
+                <input type="date" name="data" id="dataField" required>
+            </div>
+            <div class="field">
+                <label>Ora (24h)</label>
+                <input type="time" name="ora" id="oraField" required>
+            </div>
+        </div>
+
+        <div class="row">
+            <div id="fieldBinta" class="field">
+                <label for="bintaField">Binta</label>
+                <input id="bintaField" name="binta" type="text" required>
+            </div>
+
+            <div id="fieldPozitie" class="field">
+                <label for="pozitieField">Pozitie</label>
+                <select id="pozitieField" name="pozitie" required>
+                    <option value="la cheu">la cheu</option>
+                    <option value="la larg">la larg</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="errorScoatere" class="error-message">
+            Barja nu se afla in KE si trebuie introdusa.
+        </div>
+
+        <div class="row">
+            <div id="fieldOrientare" class="field">
+                <label for="orientareSel">Orientare</label>
+                <select id="orientareSel" name="orientare">
+                    <option value="Pupa" selected>Pupa</option>
+                    <option value="Prova">Prova</option>
+                </select>
+            </div>
+
+            <div id="fieldAncorare" class="field">
+                <label for="ancorareSel">Ancorare</label>
+                <select id="ancorareSel" name="ancorare">
+                    <option value="NU" selected>NU</option>
+                    <option value="DA">DA</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div id="fieldSigilii" class="field">
+                <label for="sigiliiInput">Nr. sigilii</label>
+                <input id="sigiliiInput" name="sigilii" type="number">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="field" style="flex: 1 1 100%;">
+                <button type="button" id="submitBtn" onclick="submitForm()">Trimite Datele</button>
+            </div>
+        </div>
+        
+        <div id="statusMessage"></div>
+    </form>
+
+<script>
+// ============================================================
+// CONFIGURARE SHAREPOINT
+// ============================================================
+const SHAREPOINT_CONFIG = {
+    siteUrl: "https://navromsa.sharepoint.com/sites/Suc_Cta",
+    listName: "Registru_KE",
+    listItemType: "SP.Data.Registru_KEListItem"
+};
+
+// ============================================================
+// FUNCTII SHAREPOINT REST API
+// ============================================================
+
+/**
+ * Obtine form digest token necesar pentru operatii POST/UPDATE
+ */
+function getFormDigest() {
+    return fetch(SHAREPOINT_CONFIG.siteUrl + "/_api/contextinfo", {
+        method: "POST",
+        headers: {
+            "Accept": "application/json;odata=verbose",
+            "Content-Type": "application/json;odata=verbose"
+        },
+        credentials: "include"
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Eroare obtinere token autentificare");
+        }
+        return response.json();
+    })
+    .then(data => data.d.GetContextWebInformation.FormDigestValue);
+}
+
+/**
+ * Salveaza un item in lista SharePoint
+ */
+function submitDataToSharePoint(formData) {
+    return getFormDigest().then(formDigest => {
+        const itemData = {
+            "__metadata": { "type": SHAREPOINT_CONFIG.listItemType },
+            "Barja": formData.barja,
+            "Impingator": formData.impingator,
+            "TipManevra": formData.tipManevra,
+            "Data": formData.data,
+            "Ora": formData.ora,
+            "Binta": formData.binta,
+            "Pozitie": formData.pozitie,
+            "Orientare": formData.orientare || "",
+            "Ancorare": formData.ancorare || "",
+            "Sigilii": formData.sigilii ? parseInt(formData.sigilii) : null,
+            "Dana": formData.dana || ""
+        };
+
+        return fetch(
+            SHAREPOINT_CONFIG.siteUrl + "/_api/web/lists/getbytitle('" + SHAREPOINT_CONFIG.listName + "')/items",
+            {
+                method: "POST",
+                headers: {
+                    "Accept": "application/json;odata=verbose",
+                    "Content-Type": "application/json;odata=verbose",
+                    "X-RequestDigest": formDigest
+                },
+                credentials: "include",
+                body: JSON.stringify(itemData)
+            }
+        ).then(response => {
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.error?.message?.value || "Eroare la salvare");
+                });
+            }
+            return response.json();
+        });
+    });
+}
+
+/**
+ * Cauta o barja in lista SharePoint (pentru manevre Locala/Scoatere)
+ */
+function getLocalDataFromSharePoint(barjaNumar) {
+    const filter = "$filter=Barja eq '" + barjaNumar + "' and Status eq 'Prezent'";
+    const select = "$select=Binta,Pozitie";
+    const top = "$top=1";
+    
+    return fetch(
+        SHAREPOINT_CONFIG.siteUrl + "/_api/web/lists/getbytitle('" + SHAREPOINT_CONFIG.listName + "')/items?" + 
+        filter + "&" + select + "&" + top,
+        {
+            method: "GET",
+            headers: {
+                "Accept": "application/json;odata=verbose"
+            },
+            credentials: "include"
+        }
+    )
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Eroare cautare barja");
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.d.results && data.d.results.length > 0) {
+            const item = data.d.results[0];
+            return {
+                found: true,
+                dana: item.Binta,
+                pozitieLoc: item.Pozitie
+            };
+        } else {
+            return { found: false };
+        }
+    })
+    .catch(error => {
+        console.error("Eroare cautare:", error);
+        return { found: false };
+    });
+}
+
+/**
+ * Salveaza o pereche de intrari (Locala = Scoatere + Introducere)
+ */
+function submitLocalPairToSharePoint(dataArray) {
+    return submitDataToSharePoint(dataArray[0])
+        .then(() => submitDataToSharePoint(dataArray[1]));
+}
+
+// ============================================================
+// LOGICA FORMULAR (adaptat din Google Apps Script)
+// ============================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('barjaForm');
+    var tipSel = document.getElementById('tipManevraSelect');
+    var barjaInput = document.getElementById('barjaInput');
+    var statusDiv = document.getElementById('statusMessage');
+    var dataField = document.getElementById('dataField');
+    var oraField = document.getElementById('oraField');
+    var esteInCursDeTrimitere = false;
+
+    var danaField = document.getElementById('danaField');
+    var poz2Field = document.getElementById('poz2Field');
+    var bintaField = document.getElementById('bintaField');
+    var pozitieField = document.getElementById('pozitieField');
+
+    var errorLocal = document.getElementById('errorLocal');
+    var errorScoatere = document.getElementById('errorScoatere');
+
+    function actualizeazaDataSiOra() {
+        var acum = new Date();
+        var dataAzi = acum.toISOString().split('T')[0];
+        var oraAcum = acum.toTimeString().split(' ')[0].substring(0, 5);
+        if (dataField) dataField.value = dataAzi;
+        if (oraField) oraField.value = oraAcum;
+    }
+
+    function toggleFields() {
+        var val = tipSel.value;
+        
+        var fieldPoz2 = document.getElementById('fieldPoz2');
+        if (fieldPoz2) fieldPoz2.style.display = (val === 'Locala') ? 'flex' : 'none';
+        
+        var fieldOrientare = document.getElementById('fieldOrientare');
+        var fieldAncorare = document.getElementById('fieldAncorare');
+        var fieldSigilii = document.getElementById('fieldSigilii');
+
+        var ascundeExtra = (val === 'Scoatere');
+        if (fieldOrientare) fieldOrientare.style.display = ascundeExtra ? 'none' : 'block';
+        if (fieldAncorare) fieldAncorare.style.display = ascundeExtra ? 'none' : 'flex';
+        if (fieldSigilii) fieldSigilii.style.display = ascundeExtra ? 'none' : 'flex';
+
+        var dLabel = document.getElementById('danaLabel');
+        if (dLabel) {
+            if (val === 'Locala') dLabel.textContent = "Binta initiala";
+            else if (val === 'Scoatere') dLabel.textContent = "Dana Destinatie";
+            else dLabel.textContent = "Dana Provenienta";
+        }
+
+        executaCautare();
+    }
+
+    function executaCautare() {
+        var bj = barjaInput.value.trim();
+        var tip = tipSel.value;
+        if (!bj || tip === 'Introducere') return;
+
+        if (errorLocal) errorLocal.style.display = 'none';
+        if (errorScoatere) errorScoatere.style.display = 'none';
+
+        var campuriDeBlocat = (tip === 'Scoatere') ? [bintaField, pozitieField] : (tip === 'Locala' ? [danaField, poz2Field] : []);
+
+        function deblocheazaSpecifice() {
+            campuriDeBlocat.forEach(function(camp) {
+                if (camp) {
+                    camp.readOnly = false;
+                    camp.style.backgroundColor = "";
+                    camp.placeholder = "";
+                }
+            });
+        }
+
+        campuriDeBlocat.forEach(function(camp) {
+            if (camp) {
+                camp.readOnly = true;
+                camp.style.backgroundColor = "#eeeeee";
+                camp.placeholder = "Se cauta...";
+            }
+        });
+
+        var timeoutSiguranta = setTimeout(function() {
+            deblocheazaSpecifice();
+        }, 4000);
+
+        getLocalDataFromSharePoint(bj)
+            .then(function(res) {
+                clearTimeout(timeoutSiguranta);
+                deblocheazaSpecifice();
+                if (res && res.found) {
+                    if (tip === 'Locala') {
+                        if (danaField) danaField.value = res.dana || '';
+                        if (poz2Field) poz2Field.value = res.pozitieLoc || '';
+                    } else if (tip === 'Scoatere') {
+                        if (bintaField) bintaField.value = res.dana || '';
+                        if (pozitieField) pozitieField.value = res.pozitieLoc || '';
+                    }
+                } else {
+                    if (tip === 'Locala' && errorLocal) errorLocal.style.display = 'block';
+                    if (tip === 'Scoatere' && errorScoatere) errorScoatere.style.display = 'block';
+                }
+            })
+            .catch(function(error) {
+                clearTimeout(timeoutSiguranta);
+                deblocheazaSpecifice();
+                console.error("Eroare cautare:", error);
+            });
+    }
+
+    function handleFinalizare(esteSucces, mesaj) {
+        var btn = document.getElementById('submitBtn');
+        if (esteSucces) {
+            form.reset();
+            actualizeazaDataSiOra();
+            toggleFields();
+            statusDiv.textContent = "✅ " + mesaj;
+            statusDiv.style.color = "green";
+            setTimeout(function() { statusDiv.textContent = ""; }, 3000);
+        } else {
+            statusDiv.textContent = "❌ " + mesaj;
+            statusDiv.style.color = "red";
+        }
+        esteInCursDeTrimitere = false;
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Trimite Datele";
+            btn.style.opacity = "1";
+        }
+    }
+
+    window.submitForm = function(event) {
+        if (event) event.preventDefault();
+        if (esteInCursDeTrimitere) return;
+
+        var inputs = form.querySelectorAll('input, select');
+        inputs.forEach(function(el) { el.style.border = ""; });
+
+        var data = {};
+        var formData = new FormData(form);
+        formData.forEach(function(value, key) { data[key] = value; });
+
+        var erori = [];
+        if (!data.barja) { barjaInput.style.border = "2px solid red"; erori.push("Barja"); }
+        if (!data.data) { dataField.style.border = "2px solid red"; erori.push("Data"); }
+        if (!data.ora) { oraField.style.border = "2px solid red"; erori.push("Ora"); }
+
+        if (danaField && danaField.offsetParent !== null && !data.dana) {
+            danaField.style.border = "2px solid red";
+            erori.push(document.getElementById('danaLabel').textContent);
+        }
+        if (bintaField && bintaField.offsetParent !== null && !data.binta) {
+            bintaField.style.border = "2px solid red";
+            erori.push("Binta");
+        }
+        if (pozitieField && pozitieField.offsetParent !== null && !data.pozitie) {
+            pozitieField.style.border = "2px solid red";
+            erori.push("Pozitie");
+        }
+
+        if (erori.length > 0) {
+            statusDiv.textContent = "❌ Lipsesc: " + erori.join(", ");
+            statusDiv.style.color = "red";
+            return;
+        }
+
+        esteInCursDeTrimitere = true;
+        var btn = document.getElementById('submitBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = "Se proceseaza...";
+            btn.style.opacity = "0.6";
+        }
+        statusDiv.textContent = "⏳ Se trimite...";
+        statusDiv.style.color = "blue";
+
+        if (data.tipManevra === 'Locala') {
+            var scData = Object.assign({}, data, {tipManevra: 'Scoatere', binta: data.dana, dana: data.binta, pozitie: data.pozitie2});
+            var inData = Object.assign({}, data, {tipManevra: 'Introducere', pozitie: data.pozitie});
+            
+            submitLocalPairToSharePoint([scData, inData])
+                .then(function() {
+                    handleFinalizare(true, "Manevra Locala procesata cu succes!");
+                })
+                .catch(function(error) {
+                    handleFinalizare(false, error.message);
+                });
+        } else {
+            submitDataToSharePoint(data)
+                .then(function() {
+                    handleFinalizare(true, "Datele au fost transmise cu succes!");
+                })
+                .catch(function(error) {
+                    handleFinalizare(false, error.message);
+                });
+        }
+    };
+
+    barjaInput.addEventListener('blur', executaCautare);
+    tipSel.addEventListener('change', toggleFields);
+
+    actualizeazaDataSiOra();
+    toggleFields();
+});
+</script>
+</body>
+</html>
